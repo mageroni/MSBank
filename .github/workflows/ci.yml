@@ -95,10 +95,10 @@ jobs:
         working-directory: services/transactions-service
         run: go vet ./...
       - name: Lint
-        uses: golangci/golangci-lint-action@55c2c1448f86e01eaae002a5a3a9624417608d84 # v6
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           working-directory: services/transactions-service
-          version: v1.59
+          version: v2.15.0
       - name: Test
         working-directory: services/transactions-service
         run: go test -race -short -coverprofile=coverage.out ./...
