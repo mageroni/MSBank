@@ -43,10 +43,10 @@ type DepositRequest struct {
 }
 
 type httpClient struct {
-	base          string
-	token         string
-	hc            *http.Client
-	breaker       *gobreaker.CircuitBreaker
+	base    string
+	token   string
+	hc      *http.Client
+	breaker *gobreaker.CircuitBreaker
 }
 
 // NewHTTPClient builds an accounts-service HTTP client wrapped with a circuit
@@ -81,12 +81,16 @@ func (c *httpClient) do(ctx context.Context, method, path string, body any, out 
 		}
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("X-Internal-Token", c.token)
-		_, err = c.breaker.Execute(func() (any, error) {
+		_, err = c.breaker.Execute(func() (result any, resultErr error) {
 			resp, err := c.hc.Do(req)
 			if err != nil {
 				return nil, err
 			}
-			defer resp.Body.Close()
+			defer func() {
+				if err := resp.Body.Close(); err != nil && resultErr == nil {
+					resultErr = err
+				}
+			}()
 			if resp.StatusCode >= 500 {
 				return nil, fmt.Errorf("accounts-service status %d", resp.StatusCode)
 			}
