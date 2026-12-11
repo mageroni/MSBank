@@ -33,11 +33,13 @@ function buildProxy(deps: ProxyDeps): RequestHandler {
         // re-serialize req.body so the upstream receives the full request body.
         fixRequestBody(proxyReq, r);
         const cid = r.correlationId;
-        if (cid) proxyReq.setHeader(CORRELATION_HEADER, cid);
-        if (r.user) {
-          proxyReq.setHeader('x-user-id', r.user.sub);
-          if (r.user.email) proxyReq.setHeader('x-user-email', r.user.email);
-          if (r.user.roles.length > 0) proxyReq.setHeader('x-user-roles', r.user.roles.join(','));
+        if (!proxyReq.headersSent) {
+          if (cid) proxyReq.setHeader(CORRELATION_HEADER, cid);
+          if (r.user) {
+            proxyReq.setHeader('x-user-id', r.user.sub);
+            if (r.user.email) proxyReq.setHeader('x-user-email', r.user.email);
+            if (r.user.roles.length > 0) proxyReq.setHeader('x-user-roles', r.user.roles.join(','));
+          }
         }
       },
       proxyRes: (proxyRes, req) => {
